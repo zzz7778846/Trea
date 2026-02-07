@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博禅意番茄计时器</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 基础样式 */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 3s ease;
+        }
+
+        /* 呼吸式渐变效果 */
+        body.breathing {
+            animation: breathe 4s infinite ease-in-out;
+        }
+
+        @keyframes breathe {
+            0%, 100% {
+                background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            }
+            50% {
+                background: linear-gradient(135deg, #e8eef5 0%, #b8c6d8 100%);
+            }
+        }
+
+        /* 容器样式 */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 600px;
+            padding: 50px 30px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        /* 计时器显示样式 */
+        .timer-display {
+            font-size: 15vw;
+            font-weight: 300;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #333;
+            letter-spacing: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* 数字呼吸效果 */
+        .timer-display.breathing {
+            animation: numberBreathe 2s infinite ease-in-out;
+        }
+
+        @keyframes numberBreathe {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.8;
+                text-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 1;
+                text-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            }
+        }
+
+        /* 时间设置样式 */
+        .time-setting {
+            display: flex;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .time-setting label {
+            font-size: 1.1rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .time-setting input {
+            width: 90px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .time-setting input:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .time-setting button {
+            padding: 12px 24px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+
+        .time-setting button:hover {
+            background-color: #357abd;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(74, 144, 226, 0.4);
+        }
+
+        /* 控制按钮样式 - 美欧风 */
+        .control-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .control-buttons button {
+            padding: 14px 36px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #start-btn {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        #start-btn:hover {
+            background-color: #219a52;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+        }
+
+        #pause-btn {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        #pause-btn:hover {
+            background-color: #e67e22;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(243, 156, 18, 0.4);
+        }
+
+        #reset-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        #reset-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(231, 76, 60, 0.4);
+        }
+
+        #start-btn:active,
+        #pause-btn:active,
+        #reset-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 禁用按钮样式 */
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:disabled:hover {
+            transform: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 20px;
+                margin: 0 20px;
+            }
+
+            .timer-display {
+                font-size: 20vw;
+                margin-bottom: 35px;
+                letter-spacing: 6px;
+            }
+
+            .time-setting {
+                flex-direction: column;
+                gap: 18px;
+                text-align: center;
+            }
+
+            .control-buttons {
+                flex-direction: column;
+                width: 100%;
+                max-width: 320px;
+                gap: 12px;
+            }
+
+            .control-buttons button {
+                width: 100%;
+                padding: 16px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .timer-display {
+                font-size: 25vw;
+                margin-bottom: 30px;
+                letter-spacing: 4px;
+            }
+
+            .time-setting input {
+                width: 100px;
+                padding: 14px;
+            }
+
+            .control-buttons button {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="timer-display" id="timer-display">
+            <span id="minutes">25</span>
+            <span>:</span>
+            <span id="seconds">00</span>
+        </div>
+        <div class="time-setting">
+            <label for="time-input">设置时间（分钟）：</label>
+            <input type="number" id="time-input" min="1" max="60" value="25">
+            <button id="set-time-btn">设置</button>
+        </div>
+        <div class="control-buttons">
+            <button id="start-btn">开始</button>
+            <button id="pause-btn" disabled>暂停</button>
+            <button id="reset-btn">重置</button>
+        </div>
+        <!-- 提示音元素 -->
+        <audio id="notification-sound" preload="auto">
+            <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAD/" type="audio/wav">
+        </audio>
+    </div>
+    <script>
+        // 获取DOM元素
+        const minutesElement = document.getElementById('minutes');
+        const secondsElement = document.getElementById('seconds');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const timeInput = document.getElementById('time-input');
+        const setTimeBtn = document.getElementById('set-time-btn');
+        const body = document.body;
+        const timerDisplay = document.getElementById('timer-display');
+        const notificationSound = document.getElementById('notification-sound');
+
+        // 初始化倒计时参数
+        let totalSeconds = 25 * 60; // 25分钟
+        let intervalId = null;
+        let isRunning = false;
+        let isPaused = false;
+
+        // 创建Web Audio API上下文
+        let audioContext = null;
+
+        // 生成敲木鱼声音
+        function playWoodenFishSound() {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+
+                // 创建振荡器
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                // 连接节点
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                // 设置参数
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.5);
+
+                // 设置音量
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                // 播放声音
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (error) {
+                console.error('无法播放声音:', error);
+            }
+        }
+
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            
+            minutesElement.textContent = minutes.toString().padStart(2, '0');
+            secondsElement.textContent = seconds.toString().padStart(2, '0');
+        }
+
+        // 开始倒计时
+        function startTimer() {
+            if (isRunning) return;
+            
+            // 如果是第一次运行或上一次已结束，重置时间
+            if (!isPaused) {
+                const setMinutes = parseInt(timeInput.value);
+                totalSeconds = setMinutes * 60;
+                updateTimerDisplay();
+            }
+            
+            isRunning = true;
+            isPaused = false;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            resetBtn.disabled = false;
+            body.classList.add('breathing');
+            timerDisplay.classList.add('breathing');
+            
+            intervalId = setInterval(() => {
+                totalSeconds--;
+                updateTimerDisplay();
+                
+                // 倒计时结束
+                if (totalSeconds <= 0) {
+                    stopTimer();
+                    playWoodenFishSound();
+                    alert('时间到！');
+                }
+            }, 1000);
+        }
+
+        // 暂停倒计时
+        function pauseTimer() {
+            if (!isRunning || isPaused) return;
+            
+            clearInterval(intervalId);
+            isPaused = true;
+            startBtn.textContent = '继续';
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            body.classList.remove('breathing');
+            timerDisplay.classList.remove('breathing');
+        }
+
+        // 停止倒计时
+        function stopTimer() {
+            if (!isRunning) return;
+            
+            clearInterval(intervalId);
+            isRunning = false;
+            isPaused = false;
+            startBtn.textContent = '开始';
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            resetBtn.disabled = false;
+            body.classList.remove('breathing');
+            timerDisplay.classList.remove('breathing');
+        }
+
+        // 重置倒计时
+        function resetTimer() {
+            stopTimer();
+            const setMinutes = parseInt(timeInput.value);
+            totalSeconds = setMinutes * 60;
+            updateTimerDisplay();
+        }
+
+        // 设置时间
+        function setTime() {
+            const setMinutes = parseInt(timeInput.value);
+            if (setMinutes >= 1 && setMinutes <= 60) {
+                stopTimer();
+                totalSeconds = setMinutes * 60;
+                updateTimerDisplay();
+            } else {
+                alert('请输入1-60之间的分钟数');
+            }
+        }
+
+        // 绑定按钮事件
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        setTimeBtn.addEventListener('click', setTime);
+
+        // 初始化计时器显示
+        updateTimerDisplay();
+    </script>
+</body>
+</html>
